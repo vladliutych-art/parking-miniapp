@@ -45,6 +45,10 @@ class InvalidPlateError(ParkingError):
     pass
 
 
+class NotAllowedError(ParkingError):
+    pass
+
+
 @dataclass
 class SpotState:
     spot: Spot
@@ -102,11 +106,19 @@ class ParkingService:
             self._repo.session.rollback()
             raise SpotOccupiedError("Место только что заняли, попробуйте ещё раз") from None
 
-    def leave(self, license_plate: str) -> Parking:
+    def leave(
+        self,
+        license_plate: str,
+        *,
+        user_id: int | None = None,
+        is_admin: bool = False,
+    ) -> Parking:
         plate = normalize_plate(license_plate)
         parking = self._repo.get_active_parking(plate)
         if parking is None:
             raise VehicleNotParkedError(f"Машины {plate} нет на парковке")
+        if user_id is not None and not is_admin and parking.user_id != user_id:
+            raise NotAllowedError("Забрать можно только свою машину")
         return self._repo.finish_parking(parking, ended_at=datetime.now())
 
     def get_available_spots(self, spot_type: SpotType) -> int:

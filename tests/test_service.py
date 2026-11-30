@@ -7,6 +7,7 @@ from parking.models import Parking, SpotType
 from parking.service import (
     InvalidPlateError,
     NoFreeSpotError,
+    NotAllowedError,
     ParkingService,
     SpotAlreadyExistsError,
     SpotNotFoundError,
@@ -117,6 +118,20 @@ def test_leave__spot_can_be_taken_again(service: ParkingService, spot_type: Spot
     service.leave("1111 AB-7")
     parking = service.park_vehicle("2222 AB-7", spot_type)
     assert parking.spot.number == 1
+
+
+def test_leave__by_admin_ok(service: ParkingService, spot_type: SpotType):
+    service.add_parking_spot(1, spot_type)
+    service.park_vehicle("1111 AB-7", spot_type, user_id=10)
+    parking = service.leave("1111 AB-7", user_id=99, is_admin=True)
+    assert not parking.is_active
+
+
+def test_leave__other_user_error(service: ParkingService, spot_type: SpotType):
+    service.add_parking_spot(1, spot_type)
+    service.park_vehicle("1111 AB-7", spot_type, user_id=10)
+    with pytest.raises(NotAllowedError, match="только свою"):
+        service.leave("1111 AB-7", user_id=20)
 
 
 def test_leave__not_parked_error(service: ParkingService, license_plate: str):
