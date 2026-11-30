@@ -279,7 +279,8 @@ async function start() {
     setupForms();
     try {
         state.me = await api("/api/me");
-        $("#greeting").textContent = `Привет, ${state.me.first_name}!`;
+        const hasName = /\p{L}/u.test(state.me.first_name);
+        $("#greeting").textContent = hasName ? `Привет, ${state.me.first_name}!` : "Привет!";
         $("#admin-badge").hidden = !state.me.is_admin;
         $("#admin-tab").hidden = !state.me.is_admin;
         $("#history-all-switch").hidden = !state.me.is_admin;
