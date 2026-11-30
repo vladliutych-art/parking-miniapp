@@ -13,6 +13,7 @@ BOT_TOKEN = "123456:TEST-TOKEN"
 ADMIN_ID = 1
 USER_ID = 2
 OTHER_USER_ID = 3
+WEBHOOK_SECRET = "test-webhook-secret"
 
 
 def make_init_data(user_id: int, *, auth_date: int | None = None, token: str = BOT_TOKEN) -> str:
@@ -33,7 +34,13 @@ def client():
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
     mapper_registry.metadata.create_all(engine)
-    app = create_app({"BOT_TOKEN": BOT_TOKEN, "ADMIN_IDS": {ADMIN_ID}, "ENGINE": engine})
+    app = create_app({
+        "BOT_TOKEN": BOT_TOKEN,
+        "ADMIN_IDS": {ADMIN_ID},
+        "ENGINE": engine,
+        "PUBLIC_URL": "https://itparking.example.com",
+        "WEBHOOK_SECRET": WEBHOOK_SECRET,
+    })
     return app.test_client()
 
 
@@ -51,6 +58,54 @@ def test_index_page__ok(client):
     response = client.get("/")
     assert response.status_code == 200
     assert "telegram-web-app.js" in response.get_data(as_text=True)
+
+
+START_UPDATE = {
+    "update_id": 1,
+    "message": {
+        "message_id": 1,
+        "chat": {"id": USER_ID, "type": "private"},
+        "from": {"id": USER_ID, "first_name": "Влад"},
+        "text": "/start",
+    },
+}
+
+
+def test_webhook__start_ok(client):
+    response = client.post(
+        "/telegram/webhook",
+        json=START_UPDATE,
+        headers={"X-Telegram-Bot-Api-Secret-Token": WEBHOOK_SECRET},
+    )
+    data = response.get_json()
+    assert response.status_code == 200
+    assert data["method"] == "sendMessage"
+    assert data["chat_id"] == USER_ID
+    button = data["reply_markup"]["inline_keyboard"][0][0]
+    assert button["web_app"]["url"] == "https://itparking.example.com/"
+
+
+def test_webhook__wrong_secret_error(client):
+    response = client.post(
+        "/telegram/webhook",
+        json=START_UPDATE,
+        headers={"X-Telegram-Bot-Api-Secret-Token": "wrong"},
+    )
+    assert response.status_code == 403
+
+
+def test_webhook__no_secret_error(client):
+    assert client.post("/telegram/webhook", json=START_UPDATE).status_code == 403
+
+
+def test_webhook__ignored_update_ok(client):
+    response = client.post(
+        "/telegram/webhook",
+        json={"update_id": 2},
+        headers={"X-Telegram-Bot-Api-Secret-Token": WEBHOOK_SECRET},
+    )
+    assert response.status_code == 200
+    assert response.get_json() == {}
 
 
 def test_me__ok(client):
