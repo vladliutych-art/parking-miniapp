@@ -7,6 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from .api import api
+from .pages import pages
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE_URL = f"sqlite:///{PROJECT_DIR / 'parking.db'}"
@@ -44,4 +45,5 @@ def create_app(config: dict | None = None) -> Flask:
             db_session.close()
 
     app.register_blueprint(api)
+    app.register_blueprint(pages)
     return app

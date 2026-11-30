@@ -47,6 +47,12 @@ def garage(client):
     return client
 
 
+def test_index_page__ok(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "telegram-web-app.js" in response.get_data(as_text=True)
+
+
 def test_me__ok(client):
     response = client.get("/api/me", headers=auth(USER_ID))
     assert response.status_code == 200

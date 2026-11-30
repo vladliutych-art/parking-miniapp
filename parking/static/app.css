@@ -1,0 +1,296 @@
+:root {
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --bg-second: var(--tg-theme-secondary-bg-color, #f1f1f4);
+    --text: var(--tg-theme-text-color, #1c1c1e);
+    --hint: var(--tg-theme-hint-color, #8e8e93);
+    --accent: var(--tg-theme-button-color, #2481cc);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --free: #34c759;
+    --busy: #ff3b30;
+    --mine: var(--accent);
+    --radius: 12px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+h2 {
+    margin: 20px 0 8px;
+    font-size: 16px;
+}
+
+h2.first {
+    margin-top: 0;
+}
+
+.muted {
+    margin: 0;
+    color: var(--hint);
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 12px;
+}
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    margin: 16px 0;
+    padding: 4px;
+    border-radius: var(--radius);
+    background: var(--bg-second);
+}
+
+.tab {
+    flex: 1;
+    padding: 8px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.tab.active {
+    background: var(--bg);
+    font-weight: 600;
+}
+
+.notice {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    background: var(--bg-second);
+}
+
+.counters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.counter {
+    padding: 10px;
+    border-radius: var(--radius);
+    background: var(--bg-second);
+    text-align: center;
+}
+
+.counter b {
+    display: block;
+    font-size: 22px;
+}
+
+.counter span {
+    color: var(--hint);
+    font-size: 12px;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 8px;
+    color: var(--hint);
+    font-size: 12px;
+}
+
+.dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    border-radius: 3px;
+    vertical-align: -1px;
+}
+
+.dot.free { background: var(--free); }
+.dot.busy { background: var(--busy); }
+.dot.mine { background: var(--mine); }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 8px;
+}
+
+.spot {
+    min-height: 64px;
+    padding: 6px 4px;
+    border: 2px solid var(--free);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--free) 12%, var(--bg));
+    color: var(--text);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+}
+
+.spot.busy {
+    border-color: var(--busy);
+    background: color-mix(in srgb, var(--busy) 12%, var(--bg));
+}
+
+.spot.mine {
+    border-color: var(--mine);
+    background: color-mix(in srgb, var(--mine) 15%, var(--bg));
+}
+
+.spot b {
+    display: block;
+    font-size: 18px;
+}
+
+.spot small {
+    display: block;
+    overflow: hidden;
+    color: var(--hint);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border-radius: var(--radius);
+    background: var(--bg-second);
+}
+
+.card label {
+    display: grid;
+    gap: 4px;
+}
+
+input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+}
+
+input:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+
+.sizes {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.sizes legend {
+    margin-bottom: 4px;
+}
+
+.sizes label {
+    display: block;
+    flex: 1;
+}
+
+.sizes input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sizes label:has(input) {
+    padding: 8px 4px;
+    border-radius: 10px;
+    background: var(--bg);
+    text-align: center;
+    cursor: pointer;
+}
+
+.sizes label:has(input:checked) {
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+.button {
+    padding: 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button:disabled {
+    opacity: 0.6;
+}
+
+.button.secondary {
+    background: var(--bg);
+    color: var(--busy);
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--bg-second);
+}
+
+.row b {
+    display: block;
+}
+
+.row .button {
+    flex-shrink: 0;
+    padding: 8px 12px;
+}
+
+.switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.switch input {
+    width: auto;
+}
+
+.empty {
+    padding: 12px 0;
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>IT Parking</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+    <header class="top">
+        <div>
+            <h1>IT Parking</h1>
+            <p class="muted" id="greeting">Загрузка…</p>
+        </div>
+        <span class="badge" id="admin-badge" hidden>админ</span>
+    </header>
+
+    <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="parking" role="tab">Парковка</button>
+        <button class="tab" data-tab="history" role="tab">История</button>
+        <button class="tab" data-tab="admin" role="tab" id="admin-tab" hidden>Места</button>
+    </nav>
+
+    <main>
+        <p class="notice" id="notice" hidden></p>
+
+        <section id="tab-parking">
+            <h2 class="first">Свободно мест</h2>
+            <div class="counters" id="counters"></div>
+
+            <h2>Схема парковки</h2>
+            <div class="legend">
+                <span><i class="dot free"></i>свободно</span>
+                <span><i class="dot busy"></i>занято</span>
+                <span><i class="dot mine"></i>моя машина</span>
+            </div>
+            <div class="grid" id="grid"></div>
+            <p class="muted empty" id="grid-empty" hidden>Мест пока нет. Их добавляет администратор.</p>
+
+            <h2>Мои машины</h2>
+            <div id="my-cars"></div>
+
+            <h2>Поставить машину</h2>
+            <form class="card" id="park-form" autocomplete="off">
+                <label>
+                    Номер машины
+                    <input name="license_plate" placeholder="1234 AB-7" maxlength="20" required>
+                </label>
+                <fieldset class="sizes">
+                    <legend>Размер</legend>
+                    <label><input type="radio" name="vehicle_size" value="compact">Малая</label>
+                    <label><input type="radio" name="vehicle_size" value="regular" checked>Обычная</label>
+                    <label><input type="radio" name="vehicle_size" value="large">Большая</label>
+                </fieldset>
+                <button type="submit" class="button">Поставить</button>
+            </form>
+        </section>
+
+        <section id="tab-history" hidden>
+            <label class="switch" id="history-all-switch" hidden>
+                <input type="checkbox" id="history-all"> Вся история (для администратора)
+            </label>
+            <div id="history"></div>
+        </section>
+
+        <section id="tab-admin" hidden>
+            <h2>Добавить место</h2>
+            <form class="card" id="spot-form" autocomplete="off">
+                <label>
+                    Номер места
+                    <input name="number" type="number" min="1" required>
+                </label>
+                <fieldset class="sizes">
+                    <legend>Размер</legend>
+                    <label><input type="radio" name="type" value="compact">Малое</label>
+                    <label><input type="radio" name="type" value="regular" checked>Обычное</label>
+                    <label><input type="radio" name="type" value="large">Большое</label>
+                </fieldset>
+                <button type="submit" class="button">Добавить</button>
+            </form>
+            <p class="muted">Чтобы удалить свободное место, нажмите на него на схеме.</p>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

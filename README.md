@@ -10,6 +10,9 @@
 ```
 parking/
 ├── app.py          приложение Flask, сессия базы на каждый запрос
+├── pages.py        страница мини-аппа
+├── templates/      HTML мини-аппа
+├── static/         стили и JavaScript (Telegram WebApp API)
 ├── api.py          JSON API: Blueprint + MethodView
 ├── schemas.py      проверка запросов и ответы (pydantic)
 ├── telegram.py     проверка подписи данных Telegram (initData)
@@ -39,6 +42,14 @@ python -m pip install -r requirements.txt
 copy .env.example .env   # и вписать BOT_TOKEN
 python -m alembic upgrade head
 ```
+
+## Мини-апп
+
+- **Парковка:** сколько свободно мест каждого размера, схема (свободно / занято / моя машина),
+  мои машины с временем стоянки, форма «Поставить машину».
+- **История:** мои стоянки со временем; администратор может включить всю историю.
+- **Места** (только администратор): добавить место; удалить свободное место — нажатием на схеме.
+- Подстраивается под светлую и тёмную тему Telegram, использует виброотклик и окна Telegram.
 
 ## API
 
