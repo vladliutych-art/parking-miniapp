@@ -133,7 +133,20 @@ def test_park_vehicle__no_spot_error(garage):
         headers=headers,
     )
     assert response.status_code == 409
-    assert "Нет свободных мест" in response.get_json()["error"]
+    assert response.get_json()["error"] == (
+        "Все большие места заняты. Свободны: малые — 1, обычные — 2."
+    )
+
+
+def test_default_spots__ok(client):
+    response = client.post("/api/spots/default", headers=auth(ADMIN_ID))
+    assert response.status_code == 201
+    assert response.get_json()["created"] == list(range(1, 13))
+
+
+def test_default_spots__not_admin_error(client):
+    response = client.post("/api/spots/default", headers=auth(USER_ID))
+    assert response.status_code == 403
 
 
 def test_park_vehicle__validation_error(garage):

@@ -73,8 +73,41 @@ def test_park_vehicle__takes_spot_of_its_size(service: ParkingService):
 def test_park_vehicle__no_spot_error(
     service: ParkingService, spot_type: SpotType, license_plate: str
 ):
-    with pytest.raises(NoFreeSpotError, match="Нет свободных мест"):
+    with pytest.raises(NoFreeSpotError, match="ещё не настроена"):
         service.park_vehicle(license_plate, spot_type)
+
+
+def test_park_vehicle__no_spot_of_size_error(service: ParkingService):
+    service.add_parking_spot(1, SpotType.REGULAR)
+    service.add_parking_spot(2, SpotType.COMPACT)
+    service.add_parking_spot(3, SpotType.COMPACT)
+    service.park_vehicle("1111 AB-7", SpotType.REGULAR)
+    with pytest.raises(NoFreeSpotError) as error:
+        service.park_vehicle("2222 AB-7", SpotType.REGULAR)
+    assert str(error.value) == "Все обычные места заняты. Свободны: малые — 2."
+
+
+def test_park_vehicle__garage_full_error(service: ParkingService):
+    service.add_parking_spot(1, SpotType.LARGE)
+    service.park_vehicle("1111 AB-7", SpotType.LARGE)
+    with pytest.raises(NoFreeSpotError, match="Свободных мест сейчас нет совсем"):
+        service.park_vehicle("2222 AB-7", SpotType.LARGE)
+
+
+def test_create_default_spots__ok(service: ParkingService):
+    created = service.create_default_spots()
+    assert [spot.number for spot in created] == list(range(1, 13))
+    assert service.get_available_spots(SpotType.COMPACT) == 4
+    assert service.get_available_spots(SpotType.REGULAR) == 6
+    assert service.get_available_spots(SpotType.LARGE) == 2
+
+
+def test_create_default_spots__keeps_existing(service: ParkingService):
+    service.add_parking_spot(5, SpotType.LARGE)
+    created = service.create_default_spots()
+    assert 5 not in [spot.number for spot in created]
+    assert service.get_available_spots(SpotType.LARGE) == 3
+    assert service.create_default_spots() == []
 
 
 def test_park_vehicle__double_registry_error(

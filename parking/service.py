@@ -12,6 +12,19 @@ type LicensePlate = str
 
 PLATE_PATTERN = re.compile(r"^[0-9A-ZА-ЯЁ\- ]{4,12}$")
 
+SPOT_TYPE_PLURAL = {
+    SpotType.COMPACT: "малые",
+    SpotType.REGULAR: "обычные",
+    SpotType.LARGE: "большие",
+}
+
+# Стандартная парковка: 4 малых, 6 обычных и 2 больших места.
+DEFAULT_LAYOUT: list[tuple[int, SpotType]] = [
+    *((number, SpotType.COMPACT) for number in range(1, 5)),
+    *((number, SpotType.REGULAR) for number in range(5, 11)),
+    *((number, SpotType.LARGE) for number in range(11, 13)),
+]
+
 
 class ParkingError(Exception):
     """Базовая ошибка сервиса парковки."""
@@ -77,6 +90,14 @@ class ParkingService:
             raise SpotAlreadyExistsError(f"Место {number} уже есть")
         return self._repo.add_spot(Spot(number=number, type=spot_type))
 
+    def create_default_spots(self) -> list[Spot]:
+        """Создаёт стандартную парковку; уже существующие номера пропускает."""
+        created = []
+        for number, spot_type in DEFAULT_LAYOUT:
+            if self._repo.get_spot_by_number(number) is None:
+                created.append(self._repo.add_spot(Spot(number=number, type=spot_type)))
+        return created
+
     def remove_parking_spot(self, number: SpotNumber) -> None:
         spot = self._get_spot(number)
         if self._repo.get_spot_active_parking(spot.id) is not None:
@@ -96,7 +117,7 @@ class ParkingService:
 
         spot = self._repo.find_free_spot(vehicle_size)
         if spot is None:
-            raise NoFreeSpotError(f"Нет свободных мест для размера {vehicle_size}")
+            raise NoFreeSpotError(self._no_free_spot_message(vehicle_size))
 
         parking = Parking(spot_id=spot.id, license_plate=plate, user_id=user_id)
         try:
@@ -139,6 +160,19 @@ class ParkingService:
 
     def history(self, *, user_id: int | None = None, limit: int = 50) -> list[Parking]:
         return self._repo.list_history(user_id=user_id, limit=limit)
+
+    def _no_free_spot_message(self, vehicle_size: SpotType) -> str:
+        if not self._repo.list_spots():
+            return "Парковка ещё не настроена: мест пока нет"
+        other = [
+            f"{SPOT_TYPE_PLURAL[spot_type]} — {count}"
+            for spot_type in SpotType
+            if spot_type != vehicle_size and (count := self._repo.count_free_spots(spot_type))
+        ]
+        message = f"Все {SPOT_TYPE_PLURAL[vehicle_size]} места заняты."
+        if other:
+            return f"{message} Свободны: {', '.join(other)}."
+        return f"{message} Свободных мест сейчас нет совсем."
 
     def _get_spot(self, number: SpotNumber) -> Spot:
         spot = self._repo.get_spot_by_number(number)

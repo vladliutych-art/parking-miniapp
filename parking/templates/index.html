@@ -26,7 +26,24 @@
         <p class="notice" id="notice" hidden></p>
 
         <section id="tab-parking">
-            <h2 class="first">Свободно мест</h2>
+            <details class="card help" id="help" open>
+                <summary>Как пользоваться</summary>
+                <ol>
+                    <li>Внизу введите номер машины, выберите размер и нажмите <b>«Поставить»</b> —
+                        приложение само выберет свободное место и покажет его номер.</li>
+                    <li>Ваша машина подсвечивается на схеме синим и появляется в блоке <b>«Мои машины»</b>.</li>
+                    <li>Когда уезжаете — нажмите <b>«Забрать»</b>. Время стоянки сохранится во вкладке <b>«История»</b>.</li>
+                </ol>
+                <p class="muted">Размеры: малая — S, обычная — M, большая — L.</p>
+            </details>
+
+            <div class="card setup" id="setup" hidden>
+                <b>Парковка ещё не настроена</b>
+                <p class="muted" id="setup-text"></p>
+                <button type="button" class="button" id="setup-button" hidden>Создать 12 мест</button>
+            </div>
+
+            <h2>Свободно мест</h2>
             <div class="counters" id="counters"></div>
 
             <h2>Схема парковки</h2>
@@ -36,7 +53,7 @@
                 <span><i class="dot mine"></i>моя машина</span>
             </div>
             <div class="grid" id="grid"></div>
-            <p class="muted empty" id="grid-empty" hidden>Мест пока нет. Их добавляет администратор.</p>
+            <p class="muted empty" id="grid-empty" hidden>Мест пока нет.</p>
 
             <h2>Мои машины</h2>
             <div id="my-cars"></div>
@@ -54,6 +71,7 @@
                     <label><input type="radio" name="vehicle_size" value="large">Большая</label>
                 </fieldset>
                 <button type="submit" class="button">Поставить</button>
+                <p class="muted" id="park-hint" hidden></p>
             </form>
         </section>
 
@@ -65,6 +83,13 @@
         </section>
 
         <section id="tab-admin" hidden>
+            <h2 class="first">Быстрая настройка</h2>
+            <div class="card">
+                <p class="muted">Стандартная парковка: места 1–4 малые, 5–10 обычные, 11–12 большие.
+                    Уже существующие номера не трогаются.</p>
+                <button type="button" class="button" id="default-spots-button">Создать 12 мест</button>
+            </div>
+
             <h2>Добавить место</h2>
             <form class="card" id="spot-form" autocomplete="off">
                 <label>

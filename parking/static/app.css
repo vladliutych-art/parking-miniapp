@@ -15,6 +15,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 html,
 body {
     overflow-x: hidden;
@@ -300,4 +304,31 @@ input:focus {
 
 .empty {
     padding: 12px 0;
+}
+
+.help summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.help ol {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.help li + li {
+    margin-top: 6px;
+}
+
+.setup {
+    margin-bottom: 4px;
+    border: 2px dashed var(--accent);
+}
+
+.setup p {
+    margin: 0;
+}
+
+form:has(button:disabled) input {
+    opacity: 0.6;
 }

@@ -138,11 +138,57 @@ function renderMyCars() {
     );
 }
 
+const SIZE_PLURAL = { compact: "малых", regular: "обычных", large: "больших" };
+
+function renderSetup() {
+    const isEmpty = state.garage.spots.length === 0;
+    $("#setup").hidden = !isEmpty;
+    $("#setup-button").hidden = !state.me.is_admin;
+    $("#setup-text").textContent = state.me.is_admin
+        ? "Создайте стандартную парковку одной кнопкой или добавьте места вручную во вкладке «Места»."
+        : "Администратор ещё не добавил места. Загляните чуть позже.";
+    $("#grid-empty").hidden = true;
+    renderParkHint();
+}
+
+function renderParkHint() {
+    const form = $("#park-form");
+    const hint = $("#park-hint");
+    const button = form.querySelector("button");
+    if (state.garage.spots.length === 0) {
+        button.disabled = true;
+        hint.textContent = "Поставить машину пока нельзя: на парковке нет мест.";
+        hint.hidden = false;
+        return;
+    }
+    button.disabled = false;
+    const size = new FormData(form).get("vehicle_size");
+    const free = state.garage.free[size] ?? 0;
+    hint.hidden = free > 0;
+    hint.textContent = `Свободных ${SIZE_PLURAL[size]} мест нет — выберите другой размер или подождите.`;
+}
+
 async function loadGarage() {
     state.garage = await api("/api/garage");
     renderCounters();
     renderGrid();
     renderMyCars();
+    renderSetup();
+}
+
+async function createDefaultSpots() {
+    if (!(await confirmUser("Создать стандартную парковку на 12 мест?"))) return;
+    try {
+        const result = await api("/api/spots/default", { method: "POST" });
+        haptic("success");
+        await loadGarage();
+        alertUser(result.created.length
+            ? `Создано мест: ${result.created.length}.`
+            : "Все 12 мест уже есть.");
+    } catch (error) {
+        haptic("error");
+        alertUser(error.message);
+    }
 }
 
 async function loadHistory() {
@@ -224,7 +270,29 @@ function setupTabs() {
     $("#history-all").addEventListener("change", () => loadHistory().catch((error) => alertUser(error.message)));
 }
 
+function setupHelp() {
+    const help = $("#help");
+    try {
+        if (localStorage.getItem("help-closed") === "1") help.open = false;
+    } catch {
+        // Хранилище браузера может быть недоступно — тогда подсказка просто открыта.
+    }
+    help.addEventListener("toggle", () => {
+        try {
+            localStorage.setItem("help-closed", help.open ? "0" : "1");
+        } catch {
+            // Не критично: подсказка откроется снова при следующем запуске.
+        }
+    });
+}
+
 function setupForms() {
+    $("#setup-button").addEventListener("click", createDefaultSpots);
+    $("#default-spots-button").addEventListener("click", createDefaultSpots);
+    document.querySelectorAll("#park-form [name=vehicle_size]").forEach((input) => {
+        input.addEventListener("change", () => state.garage && renderParkHint());
+    });
+
     $("#park-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         const form = event.currentTarget;
@@ -276,6 +344,7 @@ async function start() {
     }
 
     setupTabs();
+    setupHelp();
     setupForms();
     try {
         state.me = await api("/api/me");

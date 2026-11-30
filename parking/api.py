@@ -157,6 +157,13 @@ class SpotListView(ServiceView):
         return {"number": spot.number, "type": spot.type}, 201
 
 
+class DefaultSpotsView(ServiceView):
+    def post(self):
+        require_admin()
+        created = self.service.create_default_spots()
+        return {"created": [spot.number for spot in created]}, 201
+
+
 class SpotDetailView(ServiceView):
     def delete(self, number):
         require_admin()
@@ -170,4 +177,5 @@ api.add_url_rule("/parkings", view_func=ParkingListView.as_view("parkings"))
 api.add_url_rule("/parkings/leave", view_func=LeaveView.as_view("leave"))
 api.add_url_rule("/parkings/history", view_func=HistoryView.as_view("history"))
 api.add_url_rule("/spots", view_func=SpotListView.as_view("spots"))
+api.add_url_rule("/spots/default", view_func=DefaultSpotsView.as_view("default_spots"))
 api.add_url_rule("/spots/<int:number>", view_func=SpotDetailView.as_view("spot"))
