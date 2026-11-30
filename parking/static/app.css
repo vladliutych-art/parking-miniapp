@@ -8,7 +8,7 @@
     --free: #34c759;
     --busy: #ff3b30;
     --mine: var(--accent);
-    --radius: 12px;
+    --radius: 14px;
 }
 
 * {
@@ -37,15 +37,6 @@ h1 {
     font-size: 22px;
 }
 
-h2 {
-    margin: 20px 0 8px;
-    font-size: 16px;
-}
-
-h2.first {
-    margin-top: 0;
-}
-
 .muted {
     margin: 0;
     color: var(--hint);
@@ -66,10 +57,12 @@ h2.first {
     font-size: 12px;
 }
 
+/* Вкладки */
+
 .tabs {
     display: flex;
     gap: 4px;
-    margin: 16px 0;
+    margin: 14px 0 16px;
     padding: 4px;
     border-radius: var(--radius);
     background: var(--bg-second);
@@ -79,7 +72,7 @@ h2.first {
     flex: 1;
     padding: 8px;
     border: 0;
-    border-radius: 9px;
+    border-radius: 10px;
     background: transparent;
     color: var(--text);
     font: inherit;
@@ -91,41 +84,214 @@ h2.first {
     font-weight: 600;
 }
 
-.notice {
-    margin: 0 0 12px;
-    padding: 10px 12px;
+/* Карточки и поля */
+
+.card {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 16px;
     border-radius: var(--radius);
     background: var(--bg-second);
 }
 
-.counters {
+.card-title {
+    margin: 0;
+    font-size: 18px;
+}
+
+.field {
+    display: grid;
+    gap: 6px;
+}
+
+.field > span {
+    font-weight: 600;
+}
+
+.field-hint {
+    color: var(--hint);
+}
+
+input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+}
+
+#plate {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+input:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+
+input.invalid {
+    border-color: var(--busy);
+}
+
+input.invalid + .field-hint {
+    color: var(--busy);
+}
+
+.notice {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--bg-second);
+}
+
+.notice.success {
+    background: color-mix(in srgb, var(--free) 18%, var(--bg));
+}
+
+/* Выбор размера машины */
+
+.sizes {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
 }
 
-.counter {
-    padding: 10px;
-    border-radius: var(--radius);
+.size {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    padding: 10px 6px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+}
+
+.size small {
+    color: var(--hint);
+    font-size: 11px;
+    line-height: 1.25;
+}
+
+.size .free {
+    margin-top: 4px;
+    color: var(--free);
+    font-weight: 600;
+}
+
+.size.empty .free {
+    color: var(--busy);
+}
+
+.size.selected,
+.size:has(input:checked) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+}
+
+.size input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Кнопки */
+
+.button {
+    padding: 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button.big {
+    padding: 15px;
+    font-size: 17px;
+}
+
+.button.danger {
+    background: var(--busy);
+    color: #ffffff;
+}
+
+.button.outline {
+    width: 100%;
+    margin-bottom: 12px;
     background: var(--bg-second);
+    color: var(--accent);
+}
+
+.button:disabled {
+    opacity: 0.6;
+}
+
+.link {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+}
+
+/* Карточка «Ваша машина на месте» */
+
+.parked {
+    gap: 4px;
+    border: 2px solid var(--mine);
+    background: color-mix(in srgb, var(--mine) 10%, var(--bg));
     text-align: center;
 }
 
-.counter b {
-    display: block;
-    font-size: 22px;
+.parked-label {
+    color: var(--hint);
 }
 
-.counter span {
-    color: var(--hint);
-    font-size: 12px;
+.parked-number {
+    font-size: 48px;
+    line-height: 1.1;
+}
+
+.parked-plate {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.parked .link {
+    justify-self: center;
+    margin: 6px 0;
+}
+
+.park.secondary .card-title {
+    font-size: 16px;
+}
+
+/* Схема */
+
+.scheme summary {
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .legend {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 8px;
     color: var(--hint);
     font-size: 12px;
 }
@@ -153,7 +319,7 @@ h2.first {
     min-height: 64px;
     padding: 6px 4px;
     border: 2px solid var(--free);
-    border-radius: var(--radius);
+    border-radius: 12px;
     background: color-mix(in srgb, var(--free) 12%, var(--bg));
     color: var(--text);
     font: inherit;
@@ -168,7 +334,18 @@ h2.first {
 
 .spot.mine {
     border-color: var(--mine);
-    background: color-mix(in srgb, var(--mine) 15%, var(--bg));
+    background: color-mix(in srgb, var(--mine) 18%, var(--bg));
+}
+
+.spot.pulse {
+    animation: pulse 1.2s ease-in-out 3;
+}
+
+@keyframes pulse {
+    50% {
+        transform: scale(1.08);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--mine) 35%, transparent);
+    }
 }
 
 .spot b {
@@ -185,90 +362,10 @@ h2.first {
     white-space: nowrap;
 }
 
-.card {
-    display: grid;
-    gap: 12px;
-    padding: 14px;
-    border-radius: var(--radius);
-    background: var(--bg-second);
-}
+/* Настройка и история */
 
-.card label {
-    display: grid;
-    gap: 4px;
-}
-
-input {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    background: var(--bg);
-    color: var(--text);
-    font: inherit;
-}
-
-input:focus {
-    border-color: var(--accent);
-    outline: none;
-}
-
-.sizes {
-    position: relative;
-    display: flex;
-    min-width: 0;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-}
-
-.sizes legend {
-    margin-bottom: 4px;
-}
-
-.sizes label {
-    display: block;
-    flex: 1;
-}
-
-.sizes input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.sizes label:has(input) {
-    padding: 8px 4px;
-    border-radius: 10px;
-    background: var(--bg);
-    text-align: center;
-    cursor: pointer;
-}
-
-.sizes label:has(input:checked) {
-    background: var(--accent);
-    color: var(--accent-text);
-}
-
-.button {
-    padding: 12px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--accent);
-    color: var(--accent-text);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.button:disabled {
-    opacity: 0.6;
-}
-
-.button.secondary {
-    background: var(--bg);
-    color: var(--busy);
+.setup {
+    border: 2px dashed var(--accent);
 }
 
 .row {
@@ -286,11 +383,6 @@ input:focus {
     display: block;
 }
 
-.row .button {
-    flex-shrink: 0;
-    padding: 8px 12px;
-}
-
 .switch {
     display: flex;
     align-items: center;
@@ -306,29 +398,8 @@ input:focus {
     padding: 12px 0;
 }
 
-.help summary {
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.help ol {
-    margin: 0;
-    padding-left: 20px;
-}
-
-.help li + li {
-    margin-top: 6px;
-}
-
-.setup {
-    margin-bottom: 4px;
-    border: 2px dashed var(--accent);
-}
-
-.setup p {
-    margin: 0;
-}
-
-form:has(button:disabled) input {
-    opacity: 0.6;
+@media (prefers-reduced-motion: reduce) {
+    .spot.pulse {
+        animation: none;
+    }
 }

@@ -122,7 +122,7 @@ def test_park_vehicle__double_registry_error(
 
 def test_park_vehicle__invalid_plate_error(service: ParkingService, spot_type: SpotType):
     service.add_parking_spot(1, spot_type)
-    with pytest.raises(InvalidPlateError, match="Некорректный номер"):
+    with pytest.raises(InvalidPlateError, match="1234 AB-7"):
         service.park_vehicle("!!", spot_type)
 
 
@@ -214,16 +214,22 @@ def test_history__ok(service: ParkingService, spot_type: SpotType):
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
+        ("1234 AB-7", "1234 AB-7"),
         ("1234 ab-7", "1234 AB-7"),
-        ("  1234   AB-7 ", "1234 AB-7"),
-        ("а123вс 77", "А123ВС 77"),
+        ("1234ab7", "1234 AB-7"),
+        ("  1234   AB 7 ", "1234 AB-7"),
+        ("6367 ав 7", "6367 AB-7"),
+        ("0001 ІХ-5", "0001 IX-5"),
     ],
 )
 def test_normalize_plate__ok(raw: str, expected: str):
     assert normalize_plate(raw) == expected
 
 
-@pytest.mark.parametrize("raw", ["", "12", "1234$AB", "x" * 20])
+@pytest.mark.parametrize(
+    "raw",
+    ["", "12", "1234$AB", "x" * 20, "123 AB-7", "1234 AB-9", "1234 ZZ-7", "А123ВС 77"],
+)
 def test_normalize_plate__invalid_error(raw: str):
     with pytest.raises(InvalidPlateError):
         normalize_plate(raw)

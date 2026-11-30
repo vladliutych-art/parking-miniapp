@@ -9,14 +9,11 @@
 </head>
 <body>
     <header class="top">
-        <div>
-            <h1>IT Parking</h1>
-            <p class="muted" id="greeting">Загрузка…</p>
-        </div>
+        <h1>IT Parking</h1>
         <span class="badge" id="admin-badge" hidden>админ</span>
     </header>
 
-    <nav class="tabs" role="tablist">
+    <nav class="tabs" role="tablist" id="tabs">
         <button class="tab active" data-tab="parking" role="tab">Парковка</button>
         <button class="tab" data-tab="history" role="tab">История</button>
         <button class="tab" data-tab="admin" role="tab" id="admin-tab" hidden>Места</button>
@@ -26,53 +23,42 @@
         <p class="notice" id="notice" hidden></p>
 
         <section id="tab-parking">
-            <details class="card help" id="help" open>
-                <summary>Как пользоваться</summary>
-                <ol>
-                    <li>Внизу введите номер машины, выберите размер и нажмите <b>«Поставить»</b> —
-                        приложение само выберет свободное место и покажет его номер.</li>
-                    <li>Ваша машина подсвечивается на схеме синим и появляется в блоке <b>«Мои машины»</b>.</li>
-                    <li>Когда уезжаете — нажмите <b>«Забрать»</b>. Время стоянки сохранится во вкладке <b>«История»</b>.</li>
-                </ol>
-                <p class="muted">Размеры: малая — S, обычная — M, большая — L.</p>
-            </details>
-
             <div class="card setup" id="setup" hidden>
                 <b>Парковка ещё не настроена</b>
                 <p class="muted" id="setup-text"></p>
                 <button type="button" class="button" id="setup-button" hidden>Создать 12 мест</button>
             </div>
 
-            <h2>Свободно мест</h2>
-            <div class="counters" id="counters"></div>
-
-            <h2>Схема парковки</h2>
-            <div class="legend">
-                <span><i class="dot free"></i>свободно</span>
-                <span><i class="dot busy"></i>занято</span>
-                <span><i class="dot mine"></i>моя машина</span>
-            </div>
-            <div class="grid" id="grid"></div>
-            <p class="muted empty" id="grid-empty" hidden>Мест пока нет.</p>
-
-            <h2>Мои машины</h2>
             <div id="my-cars"></div>
+            <button type="button" class="button outline" id="add-another" hidden>+ Поставить ещё одну машину</button>
 
-            <h2>Поставить машину</h2>
-            <form class="card" id="park-form" autocomplete="off">
-                <label>
-                    Номер машины
-                    <input name="license_plate" placeholder="1234 AB-7" maxlength="20" required>
+            <form class="card park" id="park-form" autocomplete="off" novalidate>
+                <h2 class="card-title" id="park-title">Поставить машину</h2>
+
+                <label class="field">
+                    <span>Номер машины</span>
+                    <input id="plate" name="license_plate" placeholder="1234 AB-7" maxlength="9"
+                           autocapitalize="characters" spellcheck="false" required>
+                    <small class="field-hint" id="plate-hint">Например: 1234 AB-7</small>
                 </label>
-                <fieldset class="sizes">
-                    <legend>Размер</legend>
-                    <label><input type="radio" name="vehicle_size" value="compact">Малая</label>
-                    <label><input type="radio" name="vehicle_size" value="regular" checked>Обычная</label>
-                    <label><input type="radio" name="vehicle_size" value="large">Большая</label>
-                </fieldset>
-                <button type="submit" class="button">Поставить</button>
-                <p class="muted" id="park-hint" hidden></p>
+
+                <div class="field">
+                    <span>Какая машина</span>
+                    <div class="sizes" id="sizes"></div>
+                </div>
+
+                <button type="submit" class="button big" id="park-button">Поставить</button>
             </form>
+
+            <details class="card scheme" id="scheme">
+                <summary>Схема парковки</summary>
+                <div class="legend">
+                    <span><i class="dot free"></i>свободно</span>
+                    <span><i class="dot busy"></i>занято</span>
+                    <span><i class="dot mine"></i>моя машина</span>
+                </div>
+                <div class="grid" id="grid"></div>
+            </details>
         </section>
 
         <section id="tab-history" hidden>
@@ -83,28 +69,30 @@
         </section>
 
         <section id="tab-admin" hidden>
-            <h2 class="first">Быстрая настройка</h2>
             <div class="card">
-                <p class="muted">Стандартная парковка: места 1–4 малые, 5–10 обычные, 11–12 большие.
+                <b>Быстрая настройка</b>
+                <p class="muted">Места 1–4 малые, 5–10 легковые, 11–12 большие.
                     Уже существующие номера не трогаются.</p>
                 <button type="button" class="button" id="default-spots-button">Создать 12 мест</button>
             </div>
 
-            <h2>Добавить место</h2>
             <form class="card" id="spot-form" autocomplete="off">
-                <label>
-                    Номер места
-                    <input name="number" type="number" min="1" required>
+                <b>Добавить место</b>
+                <label class="field">
+                    <span>Номер места</span>
+                    <input name="number" type="number" min="1" inputmode="numeric" required>
                 </label>
-                <fieldset class="sizes">
-                    <legend>Размер</legend>
-                    <label><input type="radio" name="type" value="compact">Малое</label>
-                    <label><input type="radio" name="type" value="regular" checked>Обычное</label>
-                    <label><input type="radio" name="type" value="large">Большое</label>
-                </fieldset>
+                <div class="field">
+                    <span>Размер</span>
+                    <div class="sizes">
+                        <label class="size"><input type="radio" name="type" value="compact"><b>Малое</b></label>
+                        <label class="size"><input type="radio" name="type" value="regular" checked><b>Легковое</b></label>
+                        <label class="size"><input type="radio" name="type" value="large"><b>Большое</b></label>
+                    </div>
+                </div>
                 <button type="submit" class="button">Добавить</button>
             </form>
-            <p class="muted">Чтобы удалить свободное место, нажмите на него на схеме.</p>
+            <p class="muted">Удалить свободное место или освободить занятое — нажмите на него в схеме парковки.</p>
         </section>
     </main>
 

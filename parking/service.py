@@ -10,7 +10,10 @@ from .repository import ParkingRepository
 type SpotNumber = int
 type LicensePlate = str
 
-PLATE_PATTERN = re.compile(r"^[0-9A-ZА-ЯЁ\- ]{4,12}$")
+# Белорусский номер легкового автомобиля: 1234 AB-7.
+# Буквы — те, что одинаково пишутся латиницей и кириллицей.
+PLATE_PATTERN = re.compile(r"^(\d{4})([ABEIKMHOPCTX]{2})([1-8])$")
+CYRILLIC_TO_LATIN = str.maketrans("АВЕІКМНОРСТХ", "ABEIKMHOPCTX")
 
 SPOT_TYPE_PLURAL = {
     SpotType.COMPACT: "малые",
@@ -73,10 +76,13 @@ class SpotState:
 
 
 def normalize_plate(license_plate: str) -> LicensePlate:
-    plate = " ".join(license_plate.upper().split())
-    if not PLATE_PATTERN.fullmatch(plate):
-        raise InvalidPlateError(f"Некорректный номер машины: {license_plate!r}")
-    return plate
+    """Приводит номер к виду 1234 AB-7: заглавные латинские буквы, пробел и дефис."""
+    compact = re.sub(r"[\s\-]", "", license_plate.upper().translate(CYRILLIC_TO_LATIN))
+    match = PLATE_PATTERN.fullmatch(compact)
+    if match is None:
+        raise InvalidPlateError("Введите номер в формате 1234 AB-7")
+    digits, letters, region = match.groups()
+    return f"{digits} {letters}-{region}"
 
 
 class ParkingService:
