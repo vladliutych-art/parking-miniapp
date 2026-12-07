@@ -1,10 +1,15 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum, auto
 
 from sqlalchemy import BigInteger, ForeignKey, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column, registry, relationship
 
 mapper_registry = registry()
+
+
+def utc_now() -> datetime:
+    """Текущее время в UTC без часового пояса: SQLite пояс не хранит."""
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class SpotType(StrEnum):
@@ -52,7 +57,7 @@ class Parking:
     spot_id: Mapped[int] = mapped_column(ForeignKey("spots.id", ondelete="CASCADE"))
     license_plate: Mapped[str] = mapped_column(String(20))
     user_id: Mapped[int | None] = mapped_column(BigInteger, default=None)
-    started_at: Mapped[datetime] = mapped_column(default_factory=datetime.now)
+    started_at: Mapped[datetime] = mapped_column(default_factory=utc_now)
     ended_at: Mapped[datetime | None] = mapped_column(default=None)
     spot: Mapped[Spot] = relationship(back_populates="parkings", init=False, repr=False)
 
@@ -62,5 +67,5 @@ class Parking:
 
     @property
     def duration_minutes(self) -> int:
-        finish = self.ended_at or datetime.now()
+        finish = self.ended_at or utc_now()
         return int((finish - self.started_at).total_seconds() // 60)

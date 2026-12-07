@@ -1,8 +1,18 @@
-from datetime import datetime
+from datetime import UTC, datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PositiveInt
 
 from .models import SpotType
+
+
+def _as_utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value
+
+
+# В базе время лежит в UTC без пояса. В ответе API пояс указан явно,
+# чтобы браузер перевёл время в местное, а не принял его за местное.
+UtcDatetime = Annotated[datetime, AfterValidator(_as_utc)]
 
 
 class ParkRequest(BaseModel):
@@ -45,7 +55,7 @@ class SpotSchema(BaseModel):
     is_free: bool
     is_mine: bool
     license_plate: str | None
-    started_at: datetime | None
+    started_at: UtcDatetime | None
 
 
 class GarageSchema(BaseModel):
@@ -60,7 +70,7 @@ class ParkingSchema(BaseModel):
     spot_number: int
     spot_type: SpotType
     license_plate: str
-    started_at: datetime
-    ended_at: datetime | None
+    started_at: UtcDatetime
+    ended_at: UtcDatetime | None
     duration_minutes: int
     is_active: bool

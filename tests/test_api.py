@@ -1,5 +1,6 @@
 import json
 import time
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import create_engine
@@ -179,6 +180,17 @@ def test_park_vehicle__ok(garage):
     assert data["spot_number"] == 4
     assert data["license_plate"] == "1234 AB-7"
     assert data["is_active"] is True
+
+
+def test_park_vehicle__time_in_utc(garage):
+    response = garage.post(
+        "/api/parkings",
+        json={"license_plate": "1234 AB-7", "vehicle_size": "large"},
+        headers=auth(USER_ID),
+    )
+    started_at = datetime.fromisoformat(response.get_json()["started_at"])
+    assert started_at.utcoffset() is not None
+    assert abs((datetime.now(UTC) - started_at).total_seconds()) < 60
 
 
 def test_park_vehicle__no_spot_error(garage):

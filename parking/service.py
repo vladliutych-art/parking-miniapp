@@ -1,10 +1,9 @@
 import re
 from dataclasses import dataclass
-from datetime import datetime
 
 from sqlalchemy.exc import IntegrityError
 
-from .models import Parking, Spot, SpotType
+from .models import Parking, Spot, SpotType, utc_now
 from .repository import ParkingRepository
 
 type SpotNumber = int
@@ -94,7 +93,12 @@ class ParkingService:
             raise ValueError("Номер места должен быть больше нуля")
         if self._repo.get_spot_by_number(number) is not None:
             raise SpotAlreadyExistsError(f"Место {number} уже есть")
-        return self._repo.add_spot(Spot(number=number, type=spot_type))
+        try:
+            return self._repo.add_spot(Spot(number=number, type=spot_type))
+        except IntegrityError:
+            # Такое же место добавили одновременно с нами.
+            self._repo.session.rollback()
+            raise SpotAlreadyExistsError(f"Место {number} уже есть") from None
 
     def create_default_spots(self) -> list[Spot]:
         """Создаёт стандартную парковку; уже существующие номера пропускает."""
@@ -146,7 +150,7 @@ class ParkingService:
             raise VehicleNotParkedError(f"Машины {plate} нет на парковке")
         if user_id is not None and not is_admin and parking.user_id != user_id:
             raise NotAllowedError("Забрать можно только свою машину")
-        return self._repo.finish_parking(parking, ended_at=datetime.now())
+        return self._repo.finish_parking(parking, ended_at=utc_now())
 
     def get_available_spots(self, spot_type: SpotType) -> int:
         return self._repo.count_free_spots(spot_type)
