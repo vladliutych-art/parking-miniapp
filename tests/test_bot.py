@@ -54,4 +54,6 @@ def test_handle_update__not_message():
 
 def test_tunnel_url_pattern__ok():
     line = "INF |  https://quiet-river-abc-123.trycloudflare.com                    |"
-    assert TUNNEL_URL_PATTERN.search(line).group(0) == "https://quiet-river-abc-123.trycloudflare.com"
+    assert (
+        TUNNEL_URL_PATTERN.search(line).group(0) == "https://quiet-river-abc-123.trycloudflare.com"
+    )

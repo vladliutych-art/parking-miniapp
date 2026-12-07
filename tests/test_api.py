@@ -34,13 +34,15 @@ def client():
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
     mapper_registry.metadata.create_all(engine)
-    app = create_app({
-        "BOT_TOKEN": BOT_TOKEN,
-        "ADMIN_IDS": {ADMIN_ID},
-        "ENGINE": engine,
-        "PUBLIC_URL": "https://itparking.example.com",
-        "WEBHOOK_SECRET": WEBHOOK_SECRET,
-    })
+    app = create_app(
+        {
+            "BOT_TOKEN": BOT_TOKEN,
+            "ADMIN_IDS": {ADMIN_ID},
+            "ENGINE": engine,
+            "PUBLIC_URL": "https://itparking.example.com",
+            "WEBHOOK_SECRET": WEBHOOK_SECRET,
+        }
+    )
     return app.test_client()
 
 
@@ -181,10 +183,14 @@ def test_park_vehicle__ok(garage):
 
 def test_park_vehicle__no_spot_error(garage):
     headers = auth(USER_ID)
-    garage.post("/api/parkings", json={"license_plate": "1111 AB-7", "vehicle_size": "large"},
-                headers=headers)
+    garage.post(
+        "/api/parkings",
+        json={"license_plate": "1111 AB-7", "vehicle_size": "large"},
+        headers=headers,
+    )
     response = garage.post(
-        "/api/parkings", json={"license_plate": "2222 AB-7", "vehicle_size": "large"},
+        "/api/parkings",
+        json={"license_plate": "2222 AB-7", "vehicle_size": "large"},
         headers=headers,
     )
     assert response.status_code == 409
@@ -206,7 +212,8 @@ def test_default_spots__not_admin_error(client):
 
 def test_park_vehicle__validation_error(garage):
     response = garage.post(
-        "/api/parkings", json={"license_plate": "1234 AB-7", "vehicle_size": "huge"},
+        "/api/parkings",
+        json={"license_plate": "1234 AB-7", "vehicle_size": "huge"},
         headers=auth(USER_ID),
     )
     assert response.status_code == 422
@@ -214,7 +221,8 @@ def test_park_vehicle__validation_error(garage):
 
 def test_park_vehicle__invalid_plate_error(garage):
     response = garage.post(
-        "/api/parkings", json={"license_plate": "!!", "vehicle_size": "large"},
+        "/api/parkings",
+        json={"license_plate": "!!", "vehicle_size": "large"},
         headers=auth(USER_ID),
     )
     assert response.status_code == 422
@@ -222,40 +230,58 @@ def test_park_vehicle__invalid_plate_error(garage):
 
 def test_leave__ok(garage):
     headers = auth(USER_ID)
-    garage.post("/api/parkings", json={"license_plate": "1111 AB-7", "vehicle_size": "compact"},
-                headers=headers)
-    response = garage.post("/api/parkings/leave", json={"license_plate": "1111 AB-7"},
-                           headers=headers)
+    garage.post(
+        "/api/parkings",
+        json={"license_plate": "1111 AB-7", "vehicle_size": "compact"},
+        headers=headers,
+    )
+    response = garage.post(
+        "/api/parkings/leave", json={"license_plate": "1111 AB-7"}, headers=headers
+    )
     assert response.status_code == 200
     assert response.get_json()["is_active"] is False
 
 
 def test_leave__other_user_error(garage):
-    garage.post("/api/parkings", json={"license_plate": "1111 AB-7", "vehicle_size": "compact"},
-                headers=auth(OTHER_USER_ID))
-    response = garage.post("/api/parkings/leave", json={"license_plate": "1111 AB-7"},
-                           headers=auth(USER_ID))
+    garage.post(
+        "/api/parkings",
+        json={"license_plate": "1111 AB-7", "vehicle_size": "compact"},
+        headers=auth(OTHER_USER_ID),
+    )
+    response = garage.post(
+        "/api/parkings/leave", json={"license_plate": "1111 AB-7"}, headers=auth(USER_ID)
+    )
     assert response.status_code == 403
 
 
 def test_leave__not_parked_error(garage):
-    response = garage.post("/api/parkings/leave", json={"license_plate": "1111 AB-7"},
-                           headers=auth(USER_ID))
+    response = garage.post(
+        "/api/parkings/leave", json={"license_plate": "1111 AB-7"}, headers=auth(USER_ID)
+    )
     assert response.status_code == 404
 
 
 def test_history__own_only(garage):
-    garage.post("/api/parkings", json={"license_plate": "1111 AB-7", "vehicle_size": "regular"},
-                headers=auth(USER_ID))
-    garage.post("/api/parkings", json={"license_plate": "2222 AB-7", "vehicle_size": "regular"},
-                headers=auth(OTHER_USER_ID))
+    garage.post(
+        "/api/parkings",
+        json={"license_plate": "1111 AB-7", "vehicle_size": "regular"},
+        headers=auth(USER_ID),
+    )
+    garage.post(
+        "/api/parkings",
+        json={"license_plate": "2222 AB-7", "vehicle_size": "regular"},
+        headers=auth(OTHER_USER_ID),
+    )
     history = garage.get("/api/parkings/history", headers=auth(USER_ID)).get_json()
     assert [item["license_plate"] for item in history] == ["1111 AB-7"]
 
 
 def test_history__all_for_admin_ok(garage):
-    garage.post("/api/parkings", json={"license_plate": "1111 AB-7", "vehicle_size": "regular"},
-                headers=auth(USER_ID))
+    garage.post(
+        "/api/parkings",
+        json={"license_plate": "1111 AB-7", "vehicle_size": "regular"},
+        headers=auth(USER_ID),
+    )
     response = garage.get("/api/parkings/history?all=true", headers=auth(ADMIN_ID))
     assert response.status_code == 200
     assert len(response.get_json()) == 1
@@ -267,14 +293,16 @@ def test_history__all_for_user_error(garage):
 
 
 def test_add_spot__not_admin_error(client):
-    response = client.post("/api/spots", json={"number": 1, "type": "compact"},
-                           headers=auth(USER_ID))
+    response = client.post(
+        "/api/spots", json={"number": 1, "type": "compact"}, headers=auth(USER_ID)
+    )
     assert response.status_code == 403
 
 
 def test_add_spot__double_registry_error(garage):
-    response = garage.post("/api/spots", json={"number": 1, "type": "large"},
-                           headers=auth(ADMIN_ID))
+    response = garage.post(
+        "/api/spots", json={"number": 1, "type": "large"}, headers=auth(ADMIN_ID)
+    )
     assert response.status_code == 409
 
 
@@ -286,8 +314,11 @@ def test_delete_spot__ok(garage):
 
 
 def test_delete_spot__occupied_error(garage):
-    garage.post("/api/parkings", json={"license_plate": "1111 AB-7", "vehicle_size": "compact"},
-                headers=auth(USER_ID))
+    garage.post(
+        "/api/parkings",
+        json={"license_plate": "1111 AB-7", "vehicle_size": "compact"},
+        headers=auth(USER_ID),
+    )
     response = garage.delete("/api/spots/1", headers=auth(ADMIN_ID))
     assert response.status_code == 409
 
