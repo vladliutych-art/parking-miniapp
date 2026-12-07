@@ -1,9 +1,11 @@
+import os
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
+from dotenv import load_dotenv
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -14,9 +16,16 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
+from parking.app import DEFAULT_DATABASE_URL, PROJECT_DIR
 from parking.models import mapper_registry
 
 target_metadata = mapper_registry.metadata
+
+# Та же база, что у приложения: DATABASE_URL из окружения или .env,
+# иначе parking.db в корне проекта (независимо от текущей папки).
+load_dotenv(PROJECT_DIR / ".env")
+database_url = os.environ.get("DATABASE_URL", DEFAULT_DATABASE_URL)
+config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
