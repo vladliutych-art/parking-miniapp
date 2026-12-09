@@ -74,6 +74,7 @@ class SpotSchema(BaseModel):
     is_mine: bool
     license_plate: str | None
     started_at: UtcDatetime | None
+    cost: int | None
 
 
 class GarageSchema(BaseModel):
@@ -91,4 +92,5 @@ class ParkingSchema(BaseModel):
     started_at: UtcDatetime
     ended_at: UtcDatetime | None
     duration_minutes: int
+    cost: int
     is_active: bool

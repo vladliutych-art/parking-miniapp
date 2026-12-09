@@ -38,6 +38,10 @@ function formatDuration(minutes) {
     return rest ? `${hours} ч ${rest} мин` : `${hours} ч`;
 }
 
+function formatMoney(kopecks) {
+    return `${(kopecks / 100).toFixed(2).replace(".", ",")} BYN`;
+}
+
 function formatTime(value) {
     return new Date(value).toLocaleString("ru-RU", {
         day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
@@ -171,6 +175,7 @@ function renderMyCars() {
                     className: "muted",
                     textContent: `${SIZES[spot.type].spot} место · стоит ${formatDuration(minutesSince(spot.started_at))}`,
                 }),
+                el("span", { className: "parked-cost", textContent: `К оплате сейчас: ${formatMoney(spot.cost)}` }),
                 showButton,
                 leaveButton,
             );
@@ -279,7 +284,7 @@ async function leave(licensePlate) {
         haptic("success");
         state.highlightSpot = null;
         showNotice(`Машина ${parking.license_plate} уехала с места №${parking.spot_number}. ` +
-            `Простояла ${formatDuration(parking.duration_minutes)}.`, "success");
+            `Простояла ${formatDuration(parking.duration_minutes)}. К оплате: ${formatMoney(parking.cost)}.`, "success");
         await loadGarage();
     } catch (error) {
         haptic("error");
@@ -349,7 +354,10 @@ async function loadHistory() {
                     el("b", { textContent: item.license_plate }),
                     el("span", { className: "muted", textContent: `Место №${item.spot_number} · ${period}` }),
                 ),
-                el("b", { textContent: formatDuration(item.duration_minutes) }),
+                el("div", { className: "row-total" },
+                    el("b", { textContent: formatMoney(item.cost) }),
+                    el("span", { className: "muted", textContent: formatDuration(item.duration_minutes) }),
+                ),
             );
         }),
     );

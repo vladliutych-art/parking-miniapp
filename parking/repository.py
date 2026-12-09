@@ -78,8 +78,9 @@ class ParkingRepository:
         self.session.commit()
         return parking
 
-    def finish_parking(self, parking: Parking, ended_at: datetime) -> Parking:
+    def finish_parking(self, parking: Parking, ended_at: datetime, cost: int) -> Parking:
         parking.ended_at = ended_at
+        parking.cost = cost
         self.session.commit()
         return parking
 

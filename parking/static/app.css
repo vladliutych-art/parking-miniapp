@@ -394,6 +394,16 @@ input.invalid + .field-hint {
     width: auto;
 }
 
+.parked-cost {
+    font-weight: 600;
+}
+
+.row-total {
+    display: grid;
+    justify-items: end;
+    white-space: nowrap;
+}
+
 .search {
     margin-bottom: 12px;
 }

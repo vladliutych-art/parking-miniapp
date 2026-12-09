@@ -4,6 +4,7 @@ from pydantic import ValidationError
 from werkzeug.exceptions import HTTPException
 
 from .models import Parking, SpotType, User
+from .pricing import parking_cost
 from .repository import ParkingRepository
 from .schemas import (
     GarageSchema,
@@ -91,6 +92,7 @@ def parking_to_schema(parking: Parking) -> ParkingSchema:
         started_at=parking.started_at,
         ended_at=parking.ended_at,
         duration_minutes=parking.duration_minutes,
+        cost=parking_cost(parking),
         is_active=parking.is_active,
     )
 
@@ -112,11 +114,12 @@ class GarageView(ServiceView):
         for item in self.service.garage_state():
             parking = item.parking
             is_mine = parking is not None and parking.user_id == g.user.id
-            license_plate = started_at = None
+            license_plate = started_at = cost = None
             # Чужие номера машин видит только администратор.
             if parking is not None and (is_mine or g.is_admin):
                 license_plate = parking.license_plate
                 started_at = parking.started_at
+                cost = parking_cost(parking)
             spots.append(
                 SpotSchema(
                     number=item.spot.number,
@@ -125,6 +128,7 @@ class GarageView(ServiceView):
                     is_mine=is_mine,
                     license_plate=license_plate,
                     started_at=started_at,
+                    cost=cost,
                 )
             )
         free = {spot_type: self.service.get_available_spots(spot_type) for spot_type in SpotType}

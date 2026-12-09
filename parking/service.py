@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from sqlalchemy.exc import IntegrityError
 
 from .models import Parking, Spot, SpotType, utc_now
+from .pricing import calculate_cost
 from .repository import ParkingRepository
 
 type SpotNumber = int
@@ -155,7 +156,10 @@ class ParkingService:
             raise VehicleNotParkedError(f"Машины {plate} нет на парковке")
         if user_id is not None and not is_admin and parking.user_id != user_id:
             raise NotAllowedError("Забрать можно только свою машину")
-        return self._repo.finish_parking(parking, ended_at=utc_now())
+        ended_at = utc_now()
+        minutes = int((ended_at - parking.started_at).total_seconds() // 60)
+        cost = calculate_cost(parking.spot.type, minutes)
+        return self._repo.finish_parking(parking, ended_at=ended_at, cost=cost)
 
     def get_available_spots(self, spot_type: SpotType) -> int:
         return self._repo.count_free_spots(spot_type)

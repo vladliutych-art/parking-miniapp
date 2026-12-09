@@ -345,6 +345,24 @@ def test_history_search__all_for_admin_ok(garage):
     assert [item["license_plate"] for item in history] == ["2222 AB-7"]
 
 
+def test_cost__in_garage_and_history_ok(garage):
+    park(garage, "1111 AB-7", USER_ID)
+    spots = garage.get("/api/garage", headers=auth(USER_ID)).get_json()["spots"]
+    assert [spot["cost"] for spot in spots if spot["is_mine"]] == [0]
+    response = garage.post(
+        "/api/parkings/leave", json={"license_plate": "1111 AB-7"}, headers=auth(USER_ID)
+    )
+    assert response.get_json()["cost"] == 0
+    history = search_history(garage, USER_ID).get_json()
+    assert history[0]["cost"] == 0
+
+
+def test_cost__hidden_for_other_users_car(garage):
+    park(garage, "2222 AB-7", OTHER_USER_ID)
+    spots = garage.get("/api/garage", headers=auth(USER_ID)).get_json()["spots"]
+    assert all(spot["cost"] is None for spot in spots)
+
+
 def test_history_search__too_long_error(garage):
     response = search_history(garage, USER_ID, plate="1" * 21)
     assert response.status_code == 422

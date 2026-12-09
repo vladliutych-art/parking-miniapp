@@ -1,3 +1,4 @@
+from datetime import timedelta
 from itertools import cycle
 
 import pytest
@@ -143,6 +144,20 @@ def test_leave__ok(
     assert parking.ended_at is not None
     assert not parking.is_active
     assert service.get_available_spots(spot_type) == 1
+
+
+def test_leave__saves_cost_ok(service: ParkingService):
+    service.add_parking_spot(1, SpotType.REGULAR)
+    parking = service.park_vehicle("1111 AB-7", SpotType.REGULAR)
+    parking.started_at -= timedelta(minutes=65)
+    parking = service.leave("1111 AB-7")
+    assert parking.cost == 400
+
+
+def test_leave__free_minutes_ok(service: ParkingService):
+    service.add_parking_spot(1, SpotType.REGULAR)
+    service.park_vehicle("1111 AB-7", SpotType.REGULAR)
+    assert service.leave("1111 AB-7").cost == 0
 
 
 def test_leave__spot_can_be_taken_again(service: ParkingService, spot_type: SpotType):

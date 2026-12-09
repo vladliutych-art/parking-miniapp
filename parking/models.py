@@ -72,6 +72,8 @@ class Parking:
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), default=None)
     started_at: Mapped[datetime] = mapped_column(default_factory=utc_now)
     ended_at: Mapped[datetime | None] = mapped_column(default=None)
+    # Итог в копейках, записывается при выезде.
+    cost: Mapped[int | None] = mapped_column(default=None)
     spot: Mapped[Spot] = relationship(back_populates="parkings", init=False, repr=False)
 
     @property
