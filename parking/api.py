@@ -1,9 +1,9 @@
-from flask import Blueprint, abort, current_app, g, request
+from flask import Blueprint, abort, current_app, g, request, session
 from flask.views import MethodView
 from pydantic import ValidationError
 from werkzeug.exceptions import HTTPException
 
-from .models import Parking, SpotType
+from .models import Parking, SpotType, User
 from .repository import ParkingRepository
 from .schemas import (
     GarageSchema,
@@ -24,6 +24,7 @@ from .service import (
     VehicleNotParkedError,
 )
 from .telegram import InitDataError, validate_init_data
+from .users import UserService
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -37,15 +38,28 @@ ERROR_CODES: dict[type[ParkingError], int] = {
 
 @api.before_request
 def authenticate():
-    header = request.headers.get("Authorization", "")
-    scheme, _, init_data = header.partition(" ")
-    if scheme.lower() != "tma" or not init_data:
-        abort(401, description="Откройте приложение из Telegram")
+    users = UserService(ParkingRepository(g.db_session))
+    scheme, _, init_data = request.headers.get("Authorization", "").partition(" ")
+    if scheme.lower() == "tma" and init_data:
+        g.user = login_by_telegram(users, init_data)
+    else:
+        user_id = session.get("user_id")
+        g.user = users.get(user_id) if user_id is not None else None
+        if g.user is None:
+            abort(401, description="Войдите в аккаунт")
+    g.is_admin = g.user.is_admin
+
+
+def login_by_telegram(users: UserService, init_data: str) -> User:
+    bot_token = current_app.config["BOT_TOKEN"]
+    if not bot_token:
+        abort(401, description="Вход через Telegram не настроен")
     try:
-        g.user = validate_init_data(init_data, current_app.config["BOT_TOKEN"])
+        telegram_user = validate_init_data(init_data, bot_token)
     except InitDataError as error:
         abort(401, description=str(error))
-    g.is_admin = g.user.id in current_app.config["ADMIN_IDS"]
+    is_admin = telegram_user.id in current_app.config["ADMIN_IDS"]
+    return users.login_telegram(telegram_user, is_admin=is_admin)
 
 
 @api.errorhandler(ValidationError)
@@ -89,13 +103,7 @@ class ServiceView(MethodView):
 
 class MeView(ServiceView):
     def get(self):
-        user = UserSchema(
-            id=g.user.id,
-            first_name=g.user.first_name,
-            username=g.user.username,
-            is_admin=g.is_admin,
-        )
-        return user.model_dump(mode="json")
+        return UserSchema.model_validate(g.user).model_dump(mode="json")
 
 
 class GarageView(ServiceView):

@@ -11,6 +11,9 @@
     <header class="top">
         <h1>IT Parking</h1>
         <span class="badge" id="admin-badge" hidden>админ</span>
+        <form method="post" action="{{ url_for('auth.logout') }}" id="logout-form" hidden>
+            <button type="submit" class="link">Выйти</button>
+        </form>
     </header>
 
     <nav class="tabs" role="tablist" id="tabs">

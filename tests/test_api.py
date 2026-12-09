@@ -35,6 +35,7 @@ def client():
     )
     mapper_registry.metadata.create_all(engine)
     app = create_app({
+        "SECRET_KEY": "test-secret-key",
         "BOT_TOKEN": BOT_TOKEN,
         "ADMIN_IDS": {ADMIN_ID},
         "ENGINE": engine,
@@ -111,12 +112,10 @@ def test_webhook__ignored_update_ok(client):
 def test_me__ok(client):
     response = client.get("/api/me", headers=auth(USER_ID))
     assert response.status_code == 200
-    assert response.get_json() == {
-        "id": USER_ID,
-        "first_name": f"User {USER_ID}",
-        "username": None,
-        "is_admin": False,
-    }
+    data = response.get_json()
+    assert data["name"] == f"User {USER_ID}"
+    assert data["email"] is None
+    assert data["is_admin"] is False
 
 
 def test_me__admin_ok(client):
@@ -126,7 +125,7 @@ def test_me__admin_ok(client):
 def test_me__no_init_data_error(client):
     response = client.get("/api/me")
     assert response.status_code == 401
-    assert "Telegram" in response.get_json()["error"]
+    assert response.get_json()["error"] == "Войдите в аккаунт"
 
 
 def test_me__wrong_signature_error(client):
@@ -295,3 +294,78 @@ def test_delete_spot__occupied_error(garage):
 def test_delete_spot__not_found_error(garage):
     response = garage.delete("/api/spots/99", headers=auth(ADMIN_ID))
     assert response.status_code == 404
+
+
+def register(client, email: str = "anna@example.com", password: str = "secret-pass"):
+    return client.post(
+        "/register", data={"name": "Анна", "email": email, "password": password}
+    )
+
+
+def test_register__ok(client):
+    response = register(client)
+    assert response.status_code == 303
+    me = client.get("/api/me").get_json()
+    assert me["name"] == "Анна"
+    assert me["email"] == "anna@example.com"
+
+
+def test_register__email_taken_error(client):
+    register(client)
+    client.post("/logout")
+    response = register(client, email="ANNA@example.com")
+    assert response.status_code == 409
+    assert "уже есть" in response.get_data(as_text=True)
+
+
+def test_register__short_password_error(client):
+    response = register(client, password="123")
+    assert response.status_code == 422
+
+
+def test_login__ok(client):
+    register(client)
+    client.post("/logout")
+    response = client.post(
+        "/login", data={"email": "anna@example.com", "password": "secret-pass"}
+    )
+    assert response.status_code == 303
+    assert client.get("/api/me").status_code == 200
+
+
+def test_login__wrong_password_error(client):
+    register(client)
+    client.post("/logout")
+    response = client.post(
+        "/login", data={"email": "anna@example.com", "password": "wrong-pass"}
+    )
+    assert response.status_code == 401
+    assert client.get("/api/me").status_code == 401
+
+
+def test_logout__ok(client):
+    register(client)
+    response = client.post("/logout")
+    assert response.status_code == 303
+    assert client.get("/api/me").status_code == 401
+
+
+def test_web_user_parks_and_leaves__ok(garage):
+    register(garage)
+    response = garage.post(
+        "/api/parkings", json={"license_plate": "1234 AB-7", "vehicle_size": "regular"}
+    )
+    assert response.status_code == 201
+    response = garage.post("/api/parkings/leave", json={"license_plate": "1234 AB-7"})
+    assert response.status_code == 200
+
+
+def test_web_user_cannot_take_telegram_car_error(garage):
+    garage.post(
+        "/api/parkings",
+        json={"license_plate": "1111 AB-7", "vehicle_size": "regular"},
+        headers=auth(USER_ID),
+    )
+    register(garage)
+    response = garage.post("/api/parkings/leave", json={"license_plate": "1111 AB-7"})
+    assert response.status_code == 403

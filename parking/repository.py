@@ -3,12 +3,26 @@ from datetime import datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
-from .models import Parking, Spot, SpotType
+from .models import Parking, Spot, SpotType, User
 
 
 class ParkingRepository:
     def __init__(self, session: Session):
         self.session = session
+
+    def get_user(self, user_id: int) -> User | None:
+        return self.session.get(User, user_id)
+
+    def get_user_by_email(self, email: str) -> User | None:
+        return self.session.scalar(select(User).where(User.email == email))
+
+    def get_user_by_telegram_id(self, telegram_id: int) -> User | None:
+        return self.session.scalar(select(User).where(User.telegram_id == telegram_id))
+
+    def save_user(self, user: User) -> User:
+        self.session.add(user)
+        self.session.commit()
+        return user
 
     def list_spots(self) -> list[Spot]:
         statement = select(Spot).order_by(Spot.number)

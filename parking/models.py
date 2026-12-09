@@ -14,6 +14,19 @@ class SpotType(StrEnum):
 
 
 @mapper_registry.mapped_as_dataclass
+class User:
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True, init=False)
+    name: Mapped[str] = mapped_column(String(100))
+    email: Mapped[str | None] = mapped_column(String(255), unique=True, default=None)
+    password_hash: Mapped[str | None] = mapped_column(String(255), default=None)
+    telegram_id: Mapped[int | None] = mapped_column(BigInteger, unique=True, default=None)
+    is_admin: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(default_factory=datetime.now)
+
+
+@mapper_registry.mapped_as_dataclass
 class Spot:
     __tablename__ = "spots"
 
@@ -51,7 +64,7 @@ class Parking:
     id: Mapped[int] = mapped_column(primary_key=True, init=False)
     spot_id: Mapped[int] = mapped_column(ForeignKey("spots.id", ondelete="CASCADE"))
     license_plate: Mapped[str] = mapped_column(String(20))
-    user_id: Mapped[int | None] = mapped_column(BigInteger, default=None)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), default=None)
     started_at: Mapped[datetime] = mapped_column(default_factory=datetime.now)
     ended_at: Mapped[datetime | None] = mapped_column(default=None)
     spot: Mapped[Spot] = relationship(back_populates="parkings", init=False, repr=False)

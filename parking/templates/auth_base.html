@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} · IT Parking</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+    <main class="container" style="max-width: 420px">
+        <h1>IT Parking</h1>
+        {% for message in get_flashed_messages() %}
+        <article>{{ message }}</article>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

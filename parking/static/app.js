@@ -75,7 +75,7 @@ async function api(path, { method = "GET", body } = {}) {
     const response = await fetch(path, {
         method,
         headers: {
-            "Authorization": `tma ${tg?.initData ?? ""}`,
+            ...(tg?.initData ? { "Authorization": `tma ${tg.initData}` } : {}),
             ...(body ? { "Content-Type": "application/json" } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
@@ -398,17 +398,23 @@ async function start() {
     tg?.ready();
     tg?.expand();
 
-    if (!tg?.initData) {
-        $("#tabs").hidden = true;
-        $("#tab-parking").hidden = true;
-        showNotice("Откройте приложение через бота @it_parking_bot в Telegram.");
+    // В Telegram входим по его подписи, в браузере — по аккаунту на сайте.
+    const inTelegram = Boolean(tg?.initData);
+    try {
+        state.me = await api("/api/me");
+    } catch (error) {
+        if (!inTelegram) {
+            window.location.href = "/login";
+            return;
+        }
+        showNotice(error.message);
         return;
     }
+    $("#logout-form").hidden = inTelegram;
 
     setupTabs();
     setupForms();
     try {
-        state.me = await api("/api/me");
         $("#admin-badge").hidden = !state.me.is_admin;
         $("#admin-tab").hidden = !state.me.is_admin;
         $("#history-all-switch").hidden = !state.me.is_admin;
