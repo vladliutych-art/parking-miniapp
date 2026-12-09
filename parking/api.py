@@ -153,7 +153,7 @@ class HistoryView(ServiceView):
         if filters.all:
             require_admin()
         user_id = None if filters.all else g.user.id
-        parkings = self.service.history(user_id=user_id, limit=filters.limit)
+        parkings = self.service.history(user_id=user_id, plate=filters.plate, limit=filters.limit)
         return [parking_to_schema(parking).model_dump(mode="json") for parking in parkings]
 
 

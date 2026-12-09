@@ -394,6 +394,10 @@ input.invalid + .field-hint {
     width: auto;
 }
 
+.search {
+    margin-bottom: 12px;
+}
+
 .empty {
     padding: 12px 0;
 }

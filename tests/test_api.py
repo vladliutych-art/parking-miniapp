@@ -303,6 +303,53 @@ def test_history__all_for_user_error(garage):
     assert response.status_code == 403
 
 
+def park(client, plate: str, user_id: int):
+    client.post(
+        "/api/parkings",
+        json={"license_plate": plate, "vehicle_size": "regular"},
+        headers=auth(user_id),
+    )
+
+
+def search_history(client, user_id: int, **params):
+    return client.get("/api/parkings/history", query_string=params, headers=auth(user_id))
+
+
+def test_history_search__part_of_plate_ok(garage):
+    park(garage, "1111 AB-7", USER_ID)
+    park(garage, "2222 AB-7", USER_ID)
+    history = search_history(garage, USER_ID, plate="1111").get_json()
+    assert [item["license_plate"] for item in history] == ["1111 AB-7"]
+
+
+@pytest.mark.parametrize("plate", ["ab-7", "1111ab7", "1111 АВ", " 11 "])
+def test_history_search__ignores_case_and_separators_ok(garage, plate):
+    park(garage, "1111 AB-7", USER_ID)
+    history = search_history(garage, USER_ID, plate=plate).get_json()
+    assert len(history) == 1
+
+
+def test_history_search__not_found_ok(garage):
+    park(garage, "1111 AB-7", USER_ID)
+    assert search_history(garage, USER_ID, plate="9999").get_json() == []
+
+
+def test_history_search__other_user_car_hidden(garage):
+    park(garage, "2222 AB-7", OTHER_USER_ID)
+    assert search_history(garage, USER_ID, plate="2222").get_json() == []
+
+
+def test_history_search__all_for_admin_ok(garage):
+    park(garage, "2222 AB-7", OTHER_USER_ID)
+    history = search_history(garage, ADMIN_ID, all="true", plate="2222").get_json()
+    assert [item["license_plate"] for item in history] == ["2222 AB-7"]
+
+
+def test_history_search__too_long_error(garage):
+    response = search_history(garage, USER_ID, plate="1" * 21)
+    assert response.status_code == 422
+
+
 def test_add_spot__not_admin_error(client):
     response = client.post(
         "/api/spots", json={"number": 1, "type": "compact"}, headers=auth(USER_ID)

@@ -83,9 +83,15 @@ class ParkingRepository:
         self.session.commit()
         return parking
 
-    def list_history(self, *, user_id: int | None = None, limit: int = 50) -> list[Parking]:
+    def list_history(
+        self, *, user_id: int | None = None, plate: str = "", limit: int = 50
+    ) -> list[Parking]:
         statement = select(Parking).options(joinedload(Parking.spot))
         if user_id is not None:
             statement = statement.where(Parking.user_id == user_id)
+        if plate:
+            # Номер в базе хранится как 1234 AB-7: сравниваем без пробела и дефиса.
+            compact = func.replace(func.replace(Parking.license_plate, " ", ""), "-", "")
+            statement = statement.where(compact.contains(plate, autoescape=True))
         statement = statement.order_by(Parking.started_at.desc(), Parking.id.desc()).limit(limit)
         return self.session.scalars(statement).all()

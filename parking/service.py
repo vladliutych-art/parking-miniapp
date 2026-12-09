@@ -84,6 +84,11 @@ def normalize_plate(license_plate: str) -> LicensePlate:
     return f"{digits} {letters}-{region}"
 
 
+def plate_search_key(text: str) -> str:
+    """Часть номера для поиска: заглавные латинские буквы и цифры без пробелов и дефисов."""
+    return re.sub(r"[\s\-]", "", text.upper().translate(CYRILLIC_TO_LATIN))
+
+
 class ParkingService:
     def __init__(self, repository: ParkingRepository):
         self._repo = repository
@@ -168,8 +173,10 @@ class ParkingService:
             SpotState(spot=spot, parking=active.get(spot.id)) for spot in self._repo.list_spots()
         ]
 
-    def history(self, *, user_id: int | None = None, limit: int = 50) -> list[Parking]:
-        return self._repo.list_history(user_id=user_id, limit=limit)
+    def history(
+        self, *, user_id: int | None = None, plate: str = "", limit: int = 50
+    ) -> list[Parking]:
+        return self._repo.list_history(user_id=user_id, plate=plate_search_key(plate), limit=limit)
 
     def _no_free_spot_message(self, vehicle_size: SpotType) -> str:
         if not self._repo.list_spots():

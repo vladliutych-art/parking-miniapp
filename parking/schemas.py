@@ -39,6 +39,7 @@ class HistoryFilters(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     all: bool = False
+    plate: str = Field(default="", max_length=20)
     limit: int = Field(default=50, ge=1, le=200)
 
 

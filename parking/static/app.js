@@ -327,11 +327,16 @@ async function createDefaultSpots() {
 }
 
 async function loadHistory() {
-    const all = $("#history-all").checked;
-    const items = await api(`/api/parkings/history${all ? "?all=true" : ""}`);
+    const params = new URLSearchParams();
+    if ($("#history-all").checked) params.set("all", "true");
+    const plate = $("#history-search").value.trim();
+    if (plate) params.set("plate", plate);
+    const query = params.toString();
+    const items = await api(`/api/parkings/history${query ? `?${query}` : ""}`);
     const container = $("#history");
     if (items.length === 0) {
-        container.replaceChildren(el("p", { className: "muted empty", textContent: "Вы ещё не ставили машину." }));
+        const text = plate ? "Ничего не найдено." : "Вы ещё не ставили машину.";
+        container.replaceChildren(el("p", { className: "muted empty", textContent: text }));
         return;
     }
     container.replaceChildren(
@@ -364,6 +369,13 @@ function setupTabs() {
         });
     });
     $("#history-all").addEventListener("change", () => loadHistory().catch((error) => alertUser(error.message)));
+
+    // Ищем не на каждую букву, а когда пользователь на 0,3 секунды перестал печатать.
+    let searchTimer;
+    $("#history-search").addEventListener("input", () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => loadHistory().catch((error) => alertUser(error.message)), 300);
+    });
 }
 
 function setupForms() {
