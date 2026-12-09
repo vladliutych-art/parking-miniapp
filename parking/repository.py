@@ -53,9 +53,7 @@ class ParkingRepository:
         return self.session.scalar(statement)
 
     def get_spot_active_parking(self, spot_id: int) -> Parking | None:
-        statement = select(Parking).where(
-            Parking.spot_id == spot_id, Parking.ended_at.is_(None)
-        )
+        statement = select(Parking).where(Parking.spot_id == spot_id, Parking.ended_at.is_(None))
         return self.session.scalar(statement)
 
     def find_free_spot(self, spot_type: SpotType) -> Spot | None:
